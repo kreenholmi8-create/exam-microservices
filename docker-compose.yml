@@ -1,0 +1,57 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:15
+    container_name: exam_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: examdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - exam_network
+
+  clickhouse:
+    image: clickhouse/clickhouse-server:latest
+    container_name: exam_clickhouse
+    restart: always
+    ports:
+      - "8123:8123"
+      - "9000:9000"
+    volumes:
+      - clickhouse_data:/var/lib/clickhouse
+    environment:
+      CLICKHOUSE_DB: examdb
+      CLICKHOUSE_USER: clickhouse
+      CLICKHOUSE_PASSWORD: clickhouse
+    networks:
+      - exam_network
+
+  rabbitmq:
+    image: rabbitmq:3-management
+    container_name: exam_rabbitmq
+    restart: always
+    ports:
+      - "5672:5672"   # AMQP порт для приложений
+      - "15672:15672" # Веб-интерфейс управления
+    environment:
+      RABBITMQ_DEFAULT_USER: guest
+      RABBITMQ_DEFAULT_PASS: guest
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - exam_network
+
+volumes:
+  postgres_data:
+  clickhouse_data:
+  rabbitmq_data:
+
+networks:
+  exam_network:
+    driver: bridge
